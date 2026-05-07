@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.tdou.burp'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+    withSourcesJar()
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'net.portswigger.burp.extensions:montoya-api:2026.4'
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.jar {
+    archiveBaseName = 'BurpToolkit'
+    archiveFileName = "BurpToolkit-v${project.version}.jar"
+    manifest {
+        attributes(
+                'Implementation-Title': 'BurpToolkit',
+                'Implementation-Version': project.version
+        )
+    }
+}
+
+tasks.register('packageExtension') {
+    group = 'build'
+    description = 'Build the Burp extension jar.'
+    dependsOn tasks.jar
+}
